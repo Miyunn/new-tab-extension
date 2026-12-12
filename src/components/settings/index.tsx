@@ -22,12 +22,16 @@ interface SettingsMenuProps {
   settings: Settings;
   setSettings: Dispatch<SetStateAction<Settings>>;
   forceUnsplashFetch: () => void;
+  unsplashDownloadLink?: string;
+  unsplashArtist?: string;
 }
 
 export default function SettingsMenu({
   setSettings,
   settings,
   forceUnsplashFetch,
+  unsplashDownloadLink,
+  unsplashArtist,
 }: SettingsMenuProps) {
   const handleChange: HandleChange = (e) => {
     const { name, value } = "target" in e ? e.target : { name: "", value: "" };
@@ -60,6 +64,8 @@ export default function SettingsMenu({
         handleChange={handleChange}
         forceUnsplashFetch={forceUnsplashFetch}
         setSettings={setSettings}
+        unsplashDownloadLink={unsplashDownloadLink}
+        unsplashArtist={unsplashArtist}
       />
       <IconSettings settings={settings} handleChange={handleChange} />
       <IconBackgroundSettings settings={settings} handleChange={handleChange} />

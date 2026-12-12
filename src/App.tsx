@@ -5,6 +5,7 @@ import {
   Suspense,
   MouseEvent,
   useCallback,
+  useMemo,
 } from "react";
 import "./App.css";
 import Searchbar from "./components/searchbar";
@@ -44,9 +45,6 @@ export default function App() {
     return defaultSettings;
   });
 
-  const [loading, setLoading] = useState(true);
-  const [iconData, setIconData] = useState<IconData[]>([]);
-
   // `localIconData` is used solely for rendering, to prevent UI changes from reflecting database updates
   // until the icon reordering logic is fully applied and stable.
   const [localIconData, setLocalIconData] = useState<IconData[]>([]);
@@ -59,19 +57,13 @@ export default function App() {
   });
 
   const iconTable = db.table("icons");
-  const icons = useLiveQuery(async () => {
-    const result = await iconTable
-      .orderBy(settings.iconOrder || "id")
-      .toArray();
-    setLoading(false);
-    return result;
-  }, [settings.iconOrder]);
+  const icons = useLiveQuery(
+    () => iconTable.orderBy(settings.iconOrder || "id").toArray(),
+    [settings.iconOrder],
+  );
 
-  useEffect(() => {
-    if (icons !== undefined) {
-      setIconData(icons);
-    }
-  }, [icons]);
+  const loading = icons === undefined;
+  const iconData = useMemo(() => icons ?? [], [icons]);
 
   useEffect(() => {
     if (!isDragging || iconData.length !== localIconData.length) {
@@ -174,15 +166,12 @@ export default function App() {
       transform: "scale(1.04)",
     };
   } else if (settings.backgroundType === "unsplash") {
-    const unsplashData = JSON.parse(
-      localStorage.getItem("unsplashData") || "null",
-    );
-    if (unsplashData !== null) {
+    if (unsplashImage?.imageUrls) {
       const qualityIndex =
         settings.unsplashQuality >= 0 && settings.unsplashQuality <= 3
           ? settings.unsplashQuality
           : 1; // Default quality is medium
-      const selectedImageUrl = unsplashData.imageUrls[qualityIndex];
+      const selectedImageUrl = unsplashImage.imageUrls[qualityIndex];
       bg = {
         backgroundImage: `url(${selectedImageUrl})`,
         backgroundSize: "cover",
@@ -260,7 +249,6 @@ export default function App() {
                 profilePic={unsplashImage?.profilePic || ""}
                 artistLink={unsplashImage.artistLink}
                 imageLink={unsplashImage?.imageLink || ""}
-                downloadLink={unsplashImage?.downloadLink || ""}
               />
             </div>
           )}
@@ -352,6 +340,8 @@ export default function App() {
                 settings={settings}
                 setSettings={setSettings}
                 forceUnsplashFetch={fetchUnsplashImage}
+                unsplashDownloadLink={unsplashImage?.downloadLink}
+                unsplashArtist={unsplashImage?.artist}
               />
             </Suspense>
           </Drawer>
