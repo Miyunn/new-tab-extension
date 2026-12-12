@@ -147,23 +147,24 @@ export default function App() {
     refreshUnsplashIfStale,
   ]);
 
+  const imageBgBase = {
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    filter: `blur(${settings.blurValue}px)`,
+    transform: "scale(1.04)",
+  };
+
   let bg = {};
 
   if (settings.backgroundType === "image" && wallpaperData) {
     bg = {
+      ...imageBgBase,
       backgroundImage: `url(${wallpaperData})`,
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      filter: `blur(${settings.blurValue}px)`,
-      transform: "scale(1.04)",
     };
   } else if (settings.backgroundType === "url") {
     bg = {
+      ...imageBgBase,
       backgroundImage: `url(${settings.backgroundUrl})`,
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      filter: `blur(${settings.blurValue}px)`,
-      transform: "scale(1.04)",
     };
   } else if (settings.backgroundType === "unsplash") {
     if (unsplashImage?.imageUrls) {
@@ -173,11 +174,8 @@ export default function App() {
           : 1; // Default quality is medium
       const selectedImageUrl = unsplashImage.imageUrls[qualityIndex];
       bg = {
+        ...imageBgBase,
         backgroundImage: `url(${selectedImageUrl})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        filter: `blur(${settings.blurValue}px)`,
-        transform: "scale(1.04)",
       };
     }
   } else {
@@ -243,13 +241,15 @@ export default function App() {
         {settings.backgroundType === "unsplash" &&
           unsplashImage?.artistLink && (
             <div className="absolute bottom-0 left-0 z-50 fade-in">
-              <UnsplashCredits
-                type={unsplashImage?.type || ""}
-                artist={unsplashImage?.artist || ""}
-                profilePic={unsplashImage?.profilePic || ""}
-                artistLink={unsplashImage.artistLink}
-                imageLink={unsplashImage?.imageLink || ""}
-              />
+              <Suspense fallback={null}>
+                <UnsplashCredits
+                  type={unsplashImage?.type || ""}
+                  artist={unsplashImage?.artist || ""}
+                  profilePic={unsplashImage?.profilePic || ""}
+                  artistLink={unsplashImage.artistLink}
+                  imageLink={unsplashImage?.imageLink || ""}
+                />
+              </Suspense>
             </div>
           )}
         <div className="relative z-10 fade-in">
