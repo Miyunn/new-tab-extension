@@ -2,7 +2,9 @@ import { HandleChange } from "..";
 import { Settings } from "../../../types/settings";
 import { SearchSettingsUI } from "../../../schemas/search.schema";
 
-const isFirefox = chrome.runtime?.getURL("").startsWith("moz-extension://");
+const isFirefox =
+  typeof chrome !== "undefined" &&
+  chrome.runtime?.getURL("").startsWith("moz-extension://");
 
 interface SearchbarSettingsProps {
   settings: Settings;

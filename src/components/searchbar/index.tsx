@@ -1,4 +1,4 @@
-import React, { KeyboardEvent } from "react";
+import React, { FormEvent } from "react";
 import GoogleIcon from "../../assets/icons/search-engine/icons8-google.svg";
 import BingIcon from "../../assets/icons/search-engine/icons8-bing.svg";
 import DuckDuckGoIcon from "../../assets/icons/search-engine/icons8-duckduckgo.svg";
@@ -11,23 +11,17 @@ interface Props {
   customSearchEngineUrl: string;
 }
 
+const ENGINE_ICONS: Record<string, { src: string; alt: string; size: number }> = {
+  chromeSearch: { src: chromeSearch, alt: "Browser Default", size: 20 },
+  duckduckgo: { src: DuckDuckGoIcon, alt: "DuckDuckGo", size: 25 },
+  bing: { src: BingIcon, alt: "Bing", size: 20 },
+  custom: { src: customSearchIcon, alt: "Custom", size: 22 },
+  google: { src: GoogleIcon, alt: "Google", size: 20 },
+};
+
 const EngineIcon: React.FC<{ searchEngine: string }> = ({ searchEngine }) => {
-  switch (searchEngine) {
-    case "chromeSearch":
-      return (
-        <img src={chromeSearch} alt="Browser Default" height={20} width={20} />
-      );
-    case "duckduckgo":
-      return (
-        <img src={DuckDuckGoIcon} alt="DuckDuckGo" height={25} width={25} />
-      );
-    case "bing":
-      return <img src={BingIcon} alt="Bing" height={20} width={20} />;
-    case "custom":
-      return <img src={customSearchIcon} alt="custom" height={22} width={22} />;
-    default:
-      return <img src={GoogleIcon} alt="Google" height={20} width={20} />;
-  }
+  const { src, alt, size } = ENGINE_ICONS[searchEngine] ?? ENGINE_ICONS.google;
+  return <img src={src} alt={alt} height={size} width={size} />;
 };
 
 const SearchBar: React.FC<Props> = ({
@@ -35,17 +29,12 @@ const SearchBar: React.FC<Props> = ({
   searchBarWidth,
   customSearchEngineUrl,
 }) => {
-  const handleKeyPress = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
-      search(searchEngine);
-    }
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    search();
   };
 
-  const handleClick = () => {
-    search(searchEngine);
-  };
-
-  const search = (searchEngine: string) => {
+  const search = () => {
     const searchText = (
       document.getElementById("search") as HTMLInputElement
     )?.value.trim();
@@ -62,26 +51,35 @@ const SearchBar: React.FC<Props> = ({
       return;
     }
 
+    if (searchEngine === "custom") {
+      try {
+        const parsed = new URL(customSearchEngineUrl);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          return;
+        }
+      } catch {
+        return;
+      }
+    }
+
     const searchUrl =
       searchUrls[searchEngine] ||
       `https://www.google.com/search?q=${encodeURIComponent(searchText)}`;
 
-    if (typeof chrome == "undefined") {
-      window.location.href = searchUrl;
+    if (typeof chrome !== "undefined" && chrome?.tabs) {
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        const activeTab = tabs[0];
+        activeTab?.id
+          ? chrome.tabs.update(activeTab.id, { url: searchUrl })
+          : chrome.tabs.create({ url: searchUrl });
+      });
     } else {
-      if (chrome?.tabs) {
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-          const activeTab = tabs[0];
-          activeTab?.id
-            ? chrome.tabs.update(activeTab.id, { url: searchUrl })
-            : chrome.tabs.create({ url: searchUrl });
-        });
-      }
+      window.location.href = searchUrl;
     }
   };
 
   return (
-    <div className="flex items-center">
+    <form className="flex items-center" onSubmit={handleSubmit}>
       <div className="relative">
         <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
           <EngineIcon searchEngine={searchEngine} />
@@ -90,7 +88,7 @@ const SearchBar: React.FC<Props> = ({
           type="text"
           id="search"
           className="bg-gray-50 border border-gray-300 text-gray-900 
-          text-sm rounded-full focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5"
+          text-sm rounded-full focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 pe-10 p-2.5"
           placeholder="Search"
           style={
             searchBarWidth
@@ -98,17 +96,15 @@ const SearchBar: React.FC<Props> = ({
               : { width: "300px" }
           }
           required
-          onKeyDown={handleKeyPress}
         />
         <button
-          type="button"
+          type="submit"
           className="absolute inset-y-0 end-0 flex items-center pe-3"
-          onClick={handleClick}
         >
           <svg
             className="w-4 h-4 text-gray-500 hover:text-gray-900"
             aria-hidden="true"
-            xmlns="http://www.w3.or￼g/2000/svg"
+            xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 22 20"
           >
@@ -122,7 +118,7 @@ const SearchBar: React.FC<Props> = ({
           </svg>
         </button>
       </div>
-    </div>
+    </form>
   );
 };
 
