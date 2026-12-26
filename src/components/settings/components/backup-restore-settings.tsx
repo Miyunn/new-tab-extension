@@ -42,7 +42,7 @@ export default function BackupAndRestore({ settings }: BackupAndRestoreProps) {
 
       IDBExportImport.exportToJsonString(
         idbDatabase,
-        (err: Error, jsonString: string) => {
+        (err: Error | null, jsonString: string) => {
           if (err) {
             console.error("Export failed: ", err);
             return;
@@ -113,13 +113,21 @@ export default function BackupAndRestore({ settings }: BackupAndRestoreProps) {
               );
             }
 
-            IDBExportImport.clearDatabase(idbDatabase, (clearErr: Error) => {
-              if (clearErr) throw clearErr;
+            IDBExportImport.clearDatabase(idbDatabase, (clearErr: Error | null) => {
+              if (clearErr) {
+                setError("Failed to clear existing data: " + clearErr.message);
+                setBusy(false);
+                return;
+              }
               IDBExportImport.importFromJsonString(
                 idbDatabase,
                 JSON.stringify(backup.indexedDB),
-                (importErr: Error) => {
-                  if (importErr) throw importErr;
+                (importErr: Error | null) => {
+                  if (importErr) {
+                    setError("Failed to import backup data: " + importErr.message);
+                    setBusy(false);
+                    return;
+                  }
                   finalizeRestore();
                 },
               );
