@@ -140,7 +140,7 @@ export default function QuickAdd({ closeDrawer }: QuickAddProps) {
     }, 600);
 
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [iconUrlInput]);
 
   // ── Ant Upload config ──────────────────────────────────────────────────────
@@ -177,9 +177,6 @@ export default function QuickAdd({ closeDrawer }: QuickAddProps) {
       setValidatedIconUrl("");
       setBlobSrc(objectUrl);
       setFileList([f as RcFile]);
-    },
-    onChange(info) {
-      console.log(info.file, info.fileList);
     },
   };
 
@@ -350,7 +347,7 @@ export default function QuickAdd({ closeDrawer }: QuickAddProps) {
                   setPreviewFavicon(null); // Switch to letter avatar
                 }}
               >
-               Remove Icon
+                Remove Icon
               </button>
             )}
           </div>
@@ -413,11 +410,10 @@ export default function QuickAdd({ closeDrawer }: QuickAddProps) {
                 setIconUrlError(false);
                 setIconUrlInput(e.target.value);
               }}
-              className={`input w-full ${
-                iconUrlError
-                  ? "border-red-500 focus:border-red-500 shadow-[0_0_0_1px_rgba(239,68,68,0.5)]"
-                  : ""
-              }`}
+              className={`input w-full ${iconUrlError
+                ? "border-red-500 focus:border-red-500 shadow-[0_0_0_1px_rgba(239,68,68,0.5)]"
+                : ""
+                }`}
             />
             {iconUrlError && (
               <span className="text-xs text-red-500 mt-2">

@@ -196,9 +196,6 @@ export default function IconForm({
       savedSrcRef.current = blobUrl; // will be converted to base64 on submit
       setFileList([f as RcFile]);
     },
-    onChange(info) {
-      console.log(info.file, info.fileList);
-    },
   };
 
   // ── Submit ─────────────────────────────────────────────────────────────────

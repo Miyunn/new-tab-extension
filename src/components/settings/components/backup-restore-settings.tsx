@@ -182,10 +182,6 @@ export default function BackupAndRestore({ settings }: BackupAndRestoreProps) {
       setRestoreModalOpen(true);
       return false;
     },
-
-    onDrop(e) {
-      console.log("Dropped files", e.dataTransfer.files);
-    },
   };
 
   const [RestoreModalOpen, setRestoreModalOpen] = useState(false);
