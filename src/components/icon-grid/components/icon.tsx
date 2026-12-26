@@ -2,6 +2,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ReactNode } from "react";
 import { formatDestinationUrl } from "../../../utils/url";
+import { hexToRgba } from "../../../utils/color";
 
 interface Props {
   id: string;
@@ -59,12 +60,9 @@ const Icon = ({
 
   const backgroundStyle = iconBackground
     ? {
-        backgroundColor: `rgba(${parseInt(iconBackgroundColor.slice(1, 3), 16)}, ${parseInt(
-          iconBackgroundColor.slice(3, 5),
-          16,
-        )}, ${parseInt(iconBackgroundColor.slice(5, 7), 16)}, ${iconBackgroundOpacity})`,
-        borderRadius: `${iconBackgroundRadius}%`,
-      }
+      backgroundColor: hexToRgba(iconBackgroundColor, iconBackgroundOpacity),
+      borderRadius: `${iconBackgroundRadius}%`,
+    }
     : {};
 
   return (
@@ -76,7 +74,6 @@ const Icon = ({
       onClick={handleIconClick}
       onAuxClick={handleIconClick}
       style={style}
-      draggable
     >
       <div
         className="flex items-center justify-center hoverIcon"

@@ -1,4 +1,5 @@
 import { FiPlus as AddIcon } from "react-icons/fi";
+import { hexToRgba } from "../../../utils/color";
 
 interface Props {
   heightWidth: number;
@@ -21,12 +22,9 @@ export default function AddNewIcon({
 }: Props) {
   const backgroundStyle = iconBackground
     ? {
-        backgroundColor: `rgba(${parseInt(iconBackgroundColor.slice(1, 3), 16)}, ${parseInt(
-          iconBackgroundColor.slice(3, 5),
-          16,
-        )}, ${parseInt(iconBackgroundColor.slice(5, 7), 16)}, ${iconBackgroundOpacity})`,
-        borderRadius: `${iconBackgroundRadius}%`,
-      }
+      backgroundColor: hexToRgba(iconBackgroundColor, iconBackgroundOpacity),
+      borderRadius: `${iconBackgroundRadius}%`,
+    }
     : {};
 
   return (

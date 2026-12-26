@@ -50,7 +50,7 @@ const EditIconForm = lazy(() => import("./components/editIconModal"));
 const IconComponent = ({
   heightWidth,
   labels,
-  iconData,
+  icon,
   draggable,
   iconBackground,
   iconBackgroundColor,
@@ -60,64 +60,61 @@ const IconComponent = ({
 }: {
   heightWidth: number;
   labels: boolean;
-  iconData: IconData[];
+  icon: IconData;
   draggable: boolean;
   iconBackground: boolean;
   iconBackgroundColor: string;
   iconBackgroundOpacity: number;
   iconBackgroundRadius: number;
   onEditIcon: (icon: IconData) => void;
-}) =>
-  iconData.map((icon: IconData) => {
-    const menuItems: MenuProps["items"] = [
-      {
-        label: "Edit",
-        key: "edit",
-        icon: <EditOutlined />,
-        onClick: () => onEditIcon(icon),
-      },
-      {
-        label: "Delete",
-        key: "delete",
-        danger: true,
-        icon: <DeleteOutlined />,
-        onClick: () => deleteIcon(icon.id),
-      },
-    ];
+}) => {
+  const menuItems: MenuProps["items"] = [
+    {
+      label: "Edit",
+      key: "edit",
+      icon: <EditOutlined />,
+      onClick: () => onEditIcon(icon),
+    },
+    {
+      label: "Delete",
+      key: "delete",
+      danger: true,
+      icon: <DeleteOutlined />,
+      onClick: () => deleteIcon(icon.id),
+    },
+  ];
 
-    return (
-      <Dropdown
-        menu={{ items: menuItems }}
-        trigger={["contextMenu"]}
-        key={icon.id}
-        placement="bottomLeft"
-        overlayClassName="glass-context-menu"
-      >
-        <div>
-          <Icon
-            id={icon.id}
-            key={icon.id}
-            iconName={icon.name}
-            url={icon.url}
-            labels={labels}
+  return (
+    <Dropdown
+      menu={{ items: menuItems }}
+      trigger={["contextMenu"]}
+      placement="bottomLeft"
+      overlayClassName="glass-context-menu"
+    >
+      <div>
+        <Icon
+          id={icon.id}
+          iconName={icon.name}
+          url={icon.url}
+          labels={labels}
+          height={heightWidth}
+          draggable={draggable}
+          iconBackground={iconBackground}
+          iconBackgroundColor={iconBackgroundColor}
+          iconBackgroundOpacity={iconBackgroundOpacity}
+          iconBackgroundRadius={iconBackgroundRadius}
+        >
+          <img
+            width={heightWidth}
             height={heightWidth}
-            draggable={draggable}
-            iconBackground={iconBackground}
-            iconBackgroundColor={iconBackgroundColor}
-            iconBackgroundOpacity={iconBackgroundOpacity}
-            iconBackgroundRadius={iconBackgroundRadius}
-          >
-            <img
-              width={heightWidth}
-              height={heightWidth}
-              src={icon.src}
-              alt={icon.name}
-            />
-          </Icon>
-        </div>
-      </Dropdown>
-    );
-  });
+            src={icon.src}
+            alt={icon.name}
+          />
+        </Icon>
+      </div>
+    </Dropdown>
+  );
+};
 
 const IconGrid = ({
   heightWidth,
@@ -182,88 +179,62 @@ const IconGrid = ({
     setIsDragging(false);
   };
 
+  const isSortable = sortType === "position";
+
+  const iconTiles = (
+    <>
+      {iconData.map((icon) => (
+        <IconComponent
+          key={icon.id}
+          heightWidth={heightWidth}
+          labels={labels}
+          icon={icon}
+          draggable={isSortable}
+          iconBackground={iconBackground}
+          iconBackgroundColor={iconBackgroundColor}
+          iconBackgroundOpacity={iconBackgroundOpacity}
+          iconBackgroundRadius={iconBackgroundRadius}
+          onEditIcon={handleEditIcon}
+        />
+      ))}
+
+      {!hideAddIconShortcut && (
+        <AddNewIcon
+          heightWidth={heightWidth}
+          showAddIconDrawer={showAddIconDrawer}
+          iconBackground={iconBackground}
+          iconBackgroundColor={iconBackgroundColor}
+          iconBackgroundOpacity={iconBackgroundOpacity}
+          iconBackgroundRadius={iconBackgroundRadius}
+          labels={labels}
+        />
+      )}
+    </>
+  );
+
+  const gridStyle = {
+    gap: `${gap}px`,
+    gridTemplateColumns: `repeat(${columns}, 1fr)`,
+  };
+
   return (
     <>
-      {sortType === "position" ? (
+      {isSortable ? (
         <DndContext
           onDragStart={startDrag}
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
           sensors={sensors}
         >
-          <div
-            className="grid my-10"
-            style={{
-              gap: `${gap}px`,
-              gridTemplateColumns: `repeat(${columns}, 1fr)`,
-            }}
-          >
+          <div className="grid my-10" style={gridStyle}>
             <SortableContext items={iconData.map((i) => i.id)}>
-              {iconData.map((icon) => (
-                <IconComponent
-                  key={icon.id}
-                  heightWidth={heightWidth}
-                  labels={labels}
-                  iconData={[icon]}
-                  draggable={sortType === "position"}
-                  iconBackground={iconBackground}
-                  iconBackgroundColor={iconBackgroundColor}
-                  iconBackgroundOpacity={iconBackgroundOpacity}
-                  iconBackgroundRadius={iconBackgroundRadius}
-                  onEditIcon={handleEditIcon}
-                />
-              ))}
-
-              {!hideAddIconShortcut && (
-                <AddNewIcon
-                  heightWidth={heightWidth}
-                  showAddIconDrawer={showAddIconDrawer}
-                  iconBackground={iconBackground}
-                  iconBackgroundColor={iconBackgroundColor}
-                  iconBackgroundOpacity={iconBackgroundOpacity}
-                  iconBackgroundRadius={iconBackgroundRadius}
-                  labels={labels}
-                />
-              )}
+              {iconTiles}
             </SortableContext>
           </div>
         </DndContext>
       ) : (
-        <div
-          className="grid my-10"
-          style={{
-            gap: `${gap}px`,
-            gridTemplateColumns: `repeat(${columns}, 1fr)`,
-          }}
-        >
-          <SortableContext items={iconData.map((i) => i.id)}>
-            {iconData.map((icon) => (
-              <IconComponent
-                key={icon.id}
-                heightWidth={heightWidth}
-                labels={labels}
-                iconData={[icon]}
-                draggable={sortType === "position"}
-                iconBackground={iconBackground}
-                iconBackgroundColor={iconBackgroundColor}
-                iconBackgroundOpacity={iconBackgroundOpacity}
-                iconBackgroundRadius={iconBackgroundRadius}
-                onEditIcon={handleEditIcon}
-              />
-            ))}
-
-            {!hideAddIconShortcut && (
-              <AddNewIcon
-                heightWidth={heightWidth}
-                showAddIconDrawer={showAddIconDrawer}
-                iconBackground={iconBackground}
-                iconBackgroundColor={iconBackgroundColor}
-                iconBackgroundOpacity={iconBackgroundOpacity}
-                iconBackgroundRadius={iconBackgroundRadius}
-                labels={labels}
-              />
-            )}
-          </SortableContext>{" "}
+        <div className="grid my-10" style={gridStyle}>
+          {iconTiles}
         </div>
       )}
 
