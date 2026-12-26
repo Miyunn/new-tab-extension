@@ -20,12 +20,10 @@
     "antd": "^5.18.0",
     "dexie": "^4.0.7",
     "dexie-react-hooks": "^1.1.7",
-    "fast-average-color": "^9.4.0",
     "indexeddb-export-import": "^2.1.5",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^5.2.1",
-    "react-tooltip": "^5.28.0",
     "zod": "^4.3.5"
   },
   "devDependencies": {
