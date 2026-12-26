@@ -18,6 +18,7 @@ import NoIconOptions from "./components/no-icons-options";
 import { IconData } from "./types/iconData";
 import { chromeDefaultSettings } from "./database/chrome-defaultSettings";
 import { firefoxDefaultSettings } from "./database/firefox-defaultSettings";
+import { isFirefox } from "./utils/browser";
 const UnsplashCredits = lazy(() => import("./components/unsplash-credits"));
 const SettingsMenu = lazy(() => import("./components/settings"));
 const AddIconForm = lazy(() => import("./components/add-icon-modal-content"));
@@ -26,7 +27,6 @@ import { ConfigProvider, theme } from "antd";
 
 export default function App() {
   const [settings, setSettings] = useState<Settings>(() => {
-    const isFirefox = navigator.userAgent.toLowerCase().includes("firefox");
     const defaultSettings = (
       isFirefox ? firefoxDefaultSettings : chromeDefaultSettings
     ) as Settings;
@@ -240,14 +240,14 @@ export default function App() {
           {(settings.backgroundType === "image" ||
             settings.backgroundType === "url" ||
             settings.backgroundType === "unsplash") && (
-            <div
-              style={{
-                backgroundColor: "black",
-                opacity: `${settings.backgroundTintIntensity}`,
-              }}
-              className="absolute inset-0"
-            />
-          )}
+              <div
+                style={{
+                  backgroundColor: "black",
+                  opacity: `${settings.backgroundTintIntensity}`,
+                }}
+                className="absolute inset-0"
+              />
+            )}
         </div>
         {settings.backgroundType === "unsplash" &&
           unsplashImage?.artistLink && (

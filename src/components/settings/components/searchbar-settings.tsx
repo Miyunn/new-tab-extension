@@ -1,10 +1,7 @@
 import { HandleChange } from "..";
 import { Settings } from "../../../types/settings";
 import { SearchSettingsUI } from "../../../schemas/search.schema";
-
-const isFirefox =
-  typeof chrome !== "undefined" &&
-  chrome.runtime?.getURL("").startsWith("moz-extension://");
+import { isFirefox } from "../../../utils/browser";
 
 interface SearchbarSettingsProps {
   settings: Settings;
@@ -94,31 +91,31 @@ export default function SearchbarSettings({
 
           {(settings.searchBarPlacement === "top" ||
             settings.searchBarPlacement === "bottom") && (
-            <div className="form-control w-full max-w py-2">
-              <label className="label">
-                <span className="label-text">{searchBarOffsetMeta.label}</span>
-              </label>
-              <input
-                type={searchBarOffsetMeta.control}
-                min={searchBarOffsetMeta.min}
-                max={searchBarOffsetMeta.max}
-                className={searchBarOffsetMeta.control}
-                step={searchBarOffsetMeta.step}
-                name="searchBarOffset"
-                value={settings.searchBarOffset ?? 40}
-                onChange={handleChange}
-              />
-              <div className="w-full flex justify-between text-xs px-2 pt-1">
-                <span>{searchBarOffsetMeta.labels[0]}</span>
-                <span>|</span>
-                <span>|</span>
-                <span>{searchBarOffsetMeta.labels[1]}</span>
-                <span>|</span>
-                <span>|</span>
-                <span>{searchBarOffsetMeta.labels[2]}</span>
+              <div className="form-control w-full max-w py-2">
+                <label className="label">
+                  <span className="label-text">{searchBarOffsetMeta.label}</span>
+                </label>
+                <input
+                  type={searchBarOffsetMeta.control}
+                  min={searchBarOffsetMeta.min}
+                  max={searchBarOffsetMeta.max}
+                  className={searchBarOffsetMeta.control}
+                  step={searchBarOffsetMeta.step}
+                  name="searchBarOffset"
+                  value={settings.searchBarOffset ?? 40}
+                  onChange={handleChange}
+                />
+                <div className="w-full flex justify-between text-xs px-2 pt-1">
+                  <span>{searchBarOffsetMeta.labels[0]}</span>
+                  <span>|</span>
+                  <span>|</span>
+                  <span>{searchBarOffsetMeta.labels[1]}</span>
+                  <span>|</span>
+                  <span>|</span>
+                  <span>{searchBarOffsetMeta.labels[2]}</span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           <div className="form-control w-full max-w py-2">
             <label className="label">
