@@ -10,11 +10,11 @@ import type { Dispatch, SetStateAction, ChangeEvent } from "react";
 export type ChangeLike =
   | ChangeEvent<HTMLInputElement | HTMLSelectElement>
   | {
-      target: {
-        name: keyof Settings;
-        value: string | number | boolean;
-      };
+    target: {
+      name: keyof Settings;
+      value: string | number | boolean;
     };
+  };
 
 export type HandleChange = (e: ChangeLike) => void;
 
@@ -47,14 +47,10 @@ export default function SettingsMenu({
       }
     }
 
-    setSettings((prev) => {
-      const updated = {
-        ...prev,
-        [name]: newValue,
-      };
-      localStorage.setItem("settings", JSON.stringify(updated));
-      return updated;
-    });
+    setSettings((prev) => ({
+      ...prev,
+      [name]: newValue,
+    }));
   };
 
   return (
