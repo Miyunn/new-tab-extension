@@ -3,7 +3,6 @@
   "manifest_version": 3,
   "version": "1.0.0",
   "description": "Customize your new tab with custom shortcuts, wallpapers and more",
-  "background": {},
   "permissions": ["search"],
   "host_permissions": [
     "https://t2.gstatic.com/*",
@@ -13,8 +12,8 @@
     "16": "icon16.png",
     "32": "icon32.png",
     "180": "icon180.png",
-    "192": "icon32.png",
-    "512": "icon180.png"
+    "192": "icon192.png",
+    "512": "icon512.png"
   },
   "chrome_url_overrides": {
     "newtab": "index.html"
