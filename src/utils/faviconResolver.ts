@@ -174,6 +174,15 @@ export async function testCandidateUrl(url: string, timeoutMs = 3000): Promise<b
   }
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /**
  * Generates an SVG data URL avatar as fallback or custom icon.
  * Supports custom background colors and optional text color.
@@ -191,11 +200,15 @@ export function generateLetterAvatar(
     fill = `hsl(${hue}, 60%, 42%)`;
   }
 
+  const safeChar = escapeXml(char);
+  const safeFill = escapeXml(fill);
+  const safeTextColor = escapeXml(textColor);
+
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-    <rect width="128" height="128" rx="28" fill="${fill}"/>
+    <rect width="128" height="128" rx="28" fill="${safeFill}"/>
     <text x="64" y="64" text-anchor="middle" dominant-baseline="central"
           font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-          font-weight="700" font-size="64" fill="${textColor}">${char}</text>
+          font-weight="700" font-size="64" fill="${safeTextColor}">${safeChar}</text>
   </svg>`;
 
   try {

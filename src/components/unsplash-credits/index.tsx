@@ -18,11 +18,15 @@ export default function UnsplashCredits({
   };
 
   const createUTMUrl = (baseUrl: string, params: Record<string, string>) => {
-    const url = new URL(baseUrl);
-    Object.entries(params).forEach(([key, value]) => {
-      url.searchParams.set(key, value);
-    });
-    return url.toString();
+    try {
+      const url = new URL(baseUrl);
+      Object.entries(params).forEach(([key, value]) => {
+        url.searchParams.set(key, value);
+      });
+      return url.toString();
+    } catch {
+      return "https://unsplash.com/";
+    }
   };
 
   const utmParams = {
