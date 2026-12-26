@@ -79,6 +79,6 @@ export const IconSettingsUI = {
     labels: ["⬜", "⚪"],
   },
   iconBackgroundColor: {
-    lable: "Icon Background Color",
+    label: "Icon Background Color",
   },
 };

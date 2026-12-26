@@ -154,8 +154,7 @@ export default function WallpaperSettings({
       }
       setError("");
       try {
-        const result = await handleImageUpload(file);
-        console.log(result);
+        await handleImageUpload(file);
       } catch (err) {
         setError("Failed to upload image");
         console.error("Upload error:", err);
@@ -457,7 +456,7 @@ export default function WallpaperSettings({
             />
             <div className="w-full flex justify-between text-xs px-2 pt-1">
               {wallpaperRes.labels.map((label) => (
-                <span>{label}</span>
+                <span key={label}>{label}</span>
               ))}
             </div>
           </div>

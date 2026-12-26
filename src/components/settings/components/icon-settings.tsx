@@ -59,7 +59,9 @@ export default function IconSettings({
               onChange={handleChange}
             >
               {iconOrderMeta.options.map((option) => (
-                <option value={option.value}>{option.label}</option>
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
               ))}
             </select>
           </div>
@@ -139,7 +141,7 @@ export default function IconSettings({
             />
             <div className="w-full flex justify-between text-xs px-2 pt-1">
               {iconGridColumnsMeta.labels.map((label) => (
-                <span>{label}</span>
+                <span key={label}>{label}</span>
               ))}
             </div>
           </div>

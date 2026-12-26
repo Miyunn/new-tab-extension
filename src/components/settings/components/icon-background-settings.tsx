@@ -87,7 +87,7 @@ export default function IconBackgroundSettings({
             <div className="form-control w-full max-w transparent-color-picker px-2 pt-3">
               <div className="flex items-center justify-between gap-4">
                 <span className="label-text whitespace-nowrap">
-                  {iconBackgroundColorMeta.lable}
+                  {iconBackgroundColorMeta.label}
                 </span>
                 <ColorPicker
                   showText
