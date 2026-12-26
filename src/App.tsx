@@ -26,22 +26,24 @@ import { ConfigProvider, theme } from "antd";
 
 export default function App() {
   const [settings, setSettings] = useState<Settings>(() => {
-    const localSettings = localStorage.getItem("settings");
-
-    if (localSettings !== null) {
-      return JSON.parse(localSettings) as Settings;
-    }
-
     const isFirefox = navigator.userAgent.toLowerCase().includes("firefox");
-
     const defaultSettings = (
       isFirefox ? firefoxDefaultSettings : chromeDefaultSettings
     ) as Settings;
 
-    localStorage.setItem(
-      "settings",
-      JSON.stringify(defaultSettings as Settings),
-    );
+    const localSettings = localStorage.getItem("settings");
+    if (localSettings !== null) {
+      try {
+        const parsed = JSON.parse(localSettings);
+        if (parsed && typeof parsed === "object") {
+          return { ...defaultSettings, ...parsed } as Settings;
+        }
+      } catch (error) {
+        console.error("Failed to parse saved settings:", error);
+      }
+    }
+
+    localStorage.setItem("settings", JSON.stringify(defaultSettings));
     return defaultSettings;
   });
 
@@ -52,8 +54,14 @@ export default function App() {
 
   const [unsplashImage, setUnsplashImage] = useState(() => {
     const localUnsplashImage = localStorage.getItem("unsplashData");
-
-    if (localUnsplashImage !== null) return JSON.parse(localUnsplashImage);
+    if (localUnsplashImage !== null) {
+      try {
+        return JSON.parse(localUnsplashImage);
+      } catch (error) {
+        console.error("Failed to parse cached Unsplash data:", error);
+      }
+    }
+    return undefined;
   });
 
   const iconTable = db.table("icons");
@@ -66,9 +74,9 @@ export default function App() {
   const iconData = useMemo(() => icons ?? [], [icons]);
 
   useEffect(() => {
-    if (!isDragging || iconData.length !== localIconData.length) {
-      setLocalIconData(iconData);
-    }
+    setLocalIconData((prev) =>
+      !isDragging || iconData.length !== prev.length ? iconData : prev,
+    );
   }, [iconData, isDragging]);
 
   const wallpaperTable = db.table("wallpaper");
@@ -78,6 +86,9 @@ export default function App() {
   }, []);
 
   const disableRightClick = (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest("#search")) {
+      return;
+    }
     e.preventDefault();
   };
 
@@ -85,7 +96,7 @@ export default function App() {
     const query = settings.unsplashQuery;
     try {
       const response = await fetch(
-        `https://newtab-backend-proxy.vercel.app/api/getUnsplashImage?query=${query}`,
+        `https://newtab-backend-proxy.vercel.app/api/getUnsplashImage?query=${encodeURIComponent(query)}`,
       );
 
       const currentTime = Date.now();
