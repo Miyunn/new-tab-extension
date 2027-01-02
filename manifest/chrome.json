@@ -2,8 +2,10 @@
   "name": "New Tab",
   "manifest_version": 3,
   "version": "1.0.0",
-  "description": "Customize your new tab with custom shortcuts, wallpapers and more",
-  "permissions": ["search"],
+  "description": "Turn your new tab into a fast, private start page with custom shortcuts, Unsplash wallpapers, and a flexible search bar.",
+  "permissions": [
+    "search"
+  ],
   "host_permissions": [
     "https://t2.gstatic.com/*",
     "https://icon.horse/*"
